@@ -1,7 +1,7 @@
 const express = require("express");
 const userController = require("../controllers/userController");
 const auth = require("../middleware/auth");
-const catchAsync = require("../libs/catch-async"); // পাথ সংশোধন
+const catchAsync = require("../libs/catch-async");
 const { uploadAvatar } = require("../middleware/upload");
 
 const router = express.Router();
@@ -12,7 +12,7 @@ router.get("/me", auth, catchAsync(userController.getMe));
 // Get user profile by ID
 router.get("/:id", catchAsync(userController.getUserById));
 
-// Get user with posts (নতুন রাউট যোগ করা হয়েছে)
+// Get user with posts
 router.get("/:id/with-posts", catchAsync(userController.getUserWithPosts));
 
 // Update user profile

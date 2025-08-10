@@ -7,10 +7,17 @@ const path = require("path");
  */
 
 const cleanDatabase = () => {
-  console.log("🧹 Cleaning database files...");
+  console.log("Cleaning database files...");
 
   const dataDir = path.join(__dirname, "../data");
-  const dbFiles = ["users.db", "posts.db", "comments.db", "notifications.db", "pokes.db", "tokens.db"];
+  const dbFiles = [
+    "users.db",
+    "posts.db",
+    "comments.db",
+    "notifications.db",
+    "pokes.db",
+    "tokens.db",
+  ];
 
   let removedCount = 0;
 
@@ -19,23 +26,23 @@ const cleanDatabase = () => {
     const filePath = path.join(dataDir, file);
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);
-      console.log(`✅ Removed: ${file}`);
+      console.log(`Removed: ${file}`);
       removedCount++;
     } else {
-      console.log(`⚠️  File not found: ${file}`);
+      console.log(`File not found: ${file}`);
     }
   });
 
-  console.log(`✨ Database cleanup completed! (${removedCount} files removed)`);
+  console.log(`Database cleanup completed! (${removedCount} files removed)`);
 };
 
 const cleanUploads = () => {
-  console.log("🧹 Cleaning uploaded files...");
+  console.log("Cleaning uploaded files...");
 
   const uploadsDir = path.join(__dirname, "../uploads");
 
   if (!fs.existsSync(uploadsDir)) {
-    console.log("⚠️  Uploads directory does not exist");
+    console.log("Uploads directory does not exist");
     return 0;
   }
 
@@ -43,7 +50,7 @@ const cleanUploads = () => {
   const files = fs.readdirSync(uploadsDir);
 
   if (files.length === 0) {
-    console.log("📁 Uploads directory is already empty");
+    console.log("Uploads directory is already empty");
     return 0;
   }
 
@@ -55,17 +62,17 @@ const cleanUploads = () => {
 
     if (stats.isFile()) {
       fs.unlinkSync(filePath);
-      console.log(`✅ Removed: ${file}`);
+      console.log(`Removed: ${file}`);
       removedCount++;
     }
   });
 
-  console.log(`✨ Uploads cleanup completed! (${removedCount} files removed)`);
+  console.log(`Uploads cleanup completed! (${removedCount} files removed)`);
   return removedCount;
 };
 
 const createDirectories = () => {
-  console.log("📁 Ensuring directories exist...");
+  console.log("Ensuring directories exist...");
 
   const dataDir = path.join(__dirname, "../data");
   const uploadsDir = path.join(__dirname, "../uploads");
@@ -73,20 +80,20 @@ const createDirectories = () => {
   // Create data directory if it doesn't exist
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
-    console.log("✅ Created data directory");
+    console.log("Created data directory");
   }
 
   // Create uploads directory if it doesn't exist
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
-    console.log("✅ Created uploads directory");
+    console.log("Created uploads directory");
   }
 
-  console.log("✨ Directories ready!");
+  console.log("Directories ready!");
 };
 
 const main = () => {
-  console.log("🚀 Starting cleanup process...\n");
+  console.log("Starting cleanup process...");
 
   try {
     cleanDatabase();
@@ -95,9 +102,9 @@ const main = () => {
     console.log("");
     createDirectories();
     console.log("");
-    console.log("🎉 Cleanup completed successfully!");
-    console.log("💡 You can now start the server with a fresh database");
-    console.log('🔧 Run "npm run dev" to start the development server');
+    console.log("Cleanup completed successfully!");
+    console.log("You can now start the server with a fresh database");
+    console.log('Run "npm run dev" to start the development server');
   } catch (error) {
     console.error("❌ Error during cleanup:", error.message);
     process.exit(1);

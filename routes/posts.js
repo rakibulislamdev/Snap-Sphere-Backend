@@ -2,11 +2,11 @@ const express = require("express");
 const postController = require("../controllers/postController");
 const auth = require("../middleware/auth");
 const uploadMiddleware = require("../middleware/upload");
-const catchAsync = require("../libs/catch-async"); // পাথ সংশোধন
+const catchAsync = require("../libs/catch-async"); // Path corrected
 
 const router = express.Router();
 
-// পোস্ট তৈরি (সুরক্ষিত + ফাইল আপলোড)
+// Create a post (protected + file upload)
 router.post(
   "/",
   auth,
@@ -14,16 +14,16 @@ router.post(
   catchAsync(postController.createPost)
 );
 
-// সমস্ত পোস্ট আনা
+// Get all posts
 router.get("/", catchAsync(postController.getPosts));
 
-// ব্যক্তিগত ব্যবহারকারীর পোস্ট
+// Get posts by a specific user
 router.get("/user/:userId", catchAsync(postController.getUserPosts));
 
-// একক পোস্ট আনা
+// Get a single post
 router.get("/:id", catchAsync(postController.getPostById));
 
-// পোস্ট আপডেট
+// Update a post
 router.patch(
   "/:id",
   auth,
@@ -31,25 +31,27 @@ router.patch(
   catchAsync(postController.updatePost)
 );
 
+// Delete a comment
 router.delete(
   "/comment/:commentId",
   auth,
   catchAsync(postController.deleteComment)
 );
 
+// Update a comment
 router.patch(
   "/comment/:commentId",
   auth,
   catchAsync(postController.updateComment)
 );
 
-// পোস্ট মুছে ফেলা
+// Delete a post
 router.delete("/:id", auth, catchAsync(postController.deletePost));
 
-// লাইক টগল
+// Toggle like
 router.post("/:id/like", auth, catchAsync(postController.toggleLike));
 
-// মন্তব্য যোগ
+// Add a comment
 router.post("/:id/comment", auth, catchAsync(postController.addComment));
 
 module.exports = router;

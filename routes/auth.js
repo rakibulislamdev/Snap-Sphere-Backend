@@ -1,23 +1,23 @@
 const express = require("express");
 const authController = require("../controllers/authController");
 const auth = require("../middleware/auth");
-const catchAsync = require("../libs/catch-async"); // পাথ সংশোধন
+const catchAsync = require("../libs/catch-async");
 
 const router = express.Router();
 
-// সাইনআপ রাউট
+// Signup route
 router.post("/signup", catchAsync(authController.signup));
 
-// লগইন রাউট
+// Login route
 router.post("/login", catchAsync(authController.login));
 
-// রিফ্রেশ টোকেন রাউট
+// Refresh token route
 router.post("/refresh-token", catchAsync(authController.refreshToken));
 
-// লগআউট রাউট (সুরক্ষিত)
+// Logout route (protected)
 router.post("/logout", auth, catchAsync(authController.logout));
 
-// পাসওয়ার্ড ভুলে গেলে
+// Forgot and reset password routes
 router.post("/forgot-password", catchAsync(authController.forgotPassword));
 router.post("/reset-password", catchAsync(authController.resetPassword));
 

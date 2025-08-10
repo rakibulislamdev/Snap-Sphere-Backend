@@ -7,22 +7,41 @@ const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET;
 const REFRESH_TOKEN_EXPIRES_IN = process.env.REFRESH_TOKEN_EXPIRES_IN || "7d";
 
 function generateAccessToken(user) {
-  return jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN,
-  });
+  return jwt.sign(
+    {
+      id: user._id,
+      email: user.email,
+    },
+    JWT_SECRET,
+    {
+      expiresIn: JWT_EXPIRES_IN,
+    }
+  );
 }
 
 function generateRefreshToken(user) {
-  return jwt.sign({ id: user._id, email: user.email }, REFRESH_TOKEN_SECRET, {
-    expiresIn: REFRESH_TOKEN_EXPIRES_IN,
-  });
+  return jwt.sign(
+    {
+      id: user._id,
+      email: user.email,
+    },
+    REFRESH_TOKEN_SECRET,
+    {
+      expiresIn: REFRESH_TOKEN_EXPIRES_IN,
+    }
+  );
 }
 
 function verifyAccessToken(token) {
   try {
     return jwt.verify(token, JWT_SECRET);
   } catch (error) {
-    throw new Error("Invalid or expired access token");
+    if (error.name === "TokenExpiredError") {
+      throw new Error("Access token expired");
+    } else if (error.name === "JsonWebTokenError") {
+      throw new Error("Invalid access token");
+    }
+    throw new Error("Token verification failed");
   }
 }
 
@@ -30,7 +49,12 @@ function verifyRefreshToken(token) {
   try {
     return jwt.verify(token, REFRESH_TOKEN_SECRET);
   } catch (error) {
-    throw new Error("Invalid or expired refresh token");
+    if (error.name === "TokenExpiredError") {
+      throw new Error("Refresh token expired");
+    } else if (error.name === "JsonWebTokenError") {
+      throw new Error("Invalid refresh token");
+    }
+    throw new Error("Refresh token verification failed");
   }
 }
 

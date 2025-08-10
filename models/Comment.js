@@ -20,7 +20,6 @@ class Comment {
 
     const result = await db.collection("comments").insertOne(comment);
 
-    // পোস্টে কমেন্ট কাউন্ট আপডেট
     await db.collection("posts").updateOne(
       { _id: comment.postId },
       {
@@ -45,7 +44,6 @@ class Comment {
       .sort({ createdAt: 1 })
       .toArray();
 
-    // কমেন্টের সাথে ব্যবহারকারী তথ্য যোগ
     const commentsWithUserData = await Promise.all(
       comments.map(async (comment) => {
         const user = await db.collection("users").findOne({
@@ -74,7 +72,6 @@ class Comment {
 
     if (!comment) return null;
 
-    // কমেন্টের সাথে ব্যবহারকারী তথ্য যোগ
     const user = await db.collection("users").findOne({
       _id: comment.userId,
     });

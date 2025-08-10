@@ -6,7 +6,6 @@ class User {
   static async create(userData) {
     const db = getDb();
 
-    // ইমেইল ইতিমধ্যে বিদ্যমান কিনা যাচাই
     const existingUser = await db.collection("users").findOne({
       email: userData.email,
     });
@@ -15,7 +14,6 @@ class User {
       throw new Error("এই ইমেইল ইতিমধ্যে ব্যবহৃত হয়েছে");
     }
 
-    // পাসওয়ার্ড হ্যাশ
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(userData.password, salt);
 
@@ -84,7 +82,6 @@ class User {
     return await bcrypt.compare(plainPassword, hashedPassword);
   }
 
-  // অতিরিক্ত ব্যবহারী সংক্রান্ত মেথড
   static async searchUsers(query, limit = 10) {
     const db = getDb();
     return await db

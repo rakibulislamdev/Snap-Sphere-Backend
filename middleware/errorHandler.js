@@ -1,30 +1,30 @@
 const errorHandler = (err, req, res, next) => {
-  console.error("ত্রুটি লগ:", err);
+  console.error("Error log:", err);
 
-  // বিভিন্ন ধরনের ত্রুটি হ্যান্ডলিং
+  // Handle different types of errors
   if (err.name === "ValidationError") {
     return res.status(400).json({
-      message: "ভ্যালিডেশন ত্রুটি",
+      message: "Validation error",
       details: err.message,
     });
   }
 
   if (err.name === "MongoError" && err.code === 11000) {
     return res.status(400).json({
-      message: "ডুপ্লিকেট কী ত্রুটি",
+      message: "Duplicate key error",
       field: Object.keys(err.keyPattern)[0],
     });
   }
 
   if (err.name === "UnauthorizedError") {
     return res.status(401).json({
-      message: "অনধিকৃত অ্যাক্সেস",
+      message: "Unauthorized access",
     });
   }
 
-  // ডিফল্ট সার্ভার ত্রুটি
+  // Default server error
   res.status(500).json({
-    message: "আভ্যন্তরীণ সার্ভার ত্রুটি",
+    message: "Internal server error",
     error: process.env.NODE_ENV === "development" ? err.message : null,
   });
 };

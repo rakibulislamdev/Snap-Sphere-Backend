@@ -1,6 +1,6 @@
 const { getDb } = require("../config/mongodb");
 const { ObjectId } = require("mongodb");
-const User = require("./User"); // User মডেল ইম্পোর্ট করুন
+const User = require("./User");
 
 class Post {
   static async create(postData) {
@@ -12,8 +12,8 @@ class Post {
           : postData.userId,
       caption: postData.caption,
       image: postData.image,
-      likes: [], // লাইকের জন্য অ্যারে
-      comments: [], // কমেন্টের জন্য অ্যারে
+      likes: [],
+      comments: [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -88,7 +88,6 @@ class Post {
       throw new Error("Post not found");
     }
 
-    // ব্যবহারকারীর সম্পূর্ণ তথ্য আনা
     const user = await User.findById(userId);
 
     if (!user) {
@@ -98,14 +97,12 @@ class Post {
     const userIdObj =
       typeof userId === "string" ? new ObjectId(userId) : userId;
 
-    // লাইক করা আছে কিনা যাচাই
     const isLiked = post.likes
       ? post.likes.some((like) => like._id.toString() === userIdObj.toString())
       : false;
 
     let updateResult;
     if (isLiked) {
-      // আনলাইক
       updateResult = await db.collection("posts").updateOne(
         { _id: typeof postId === "string" ? new ObjectId(postId) : postId },
         {
@@ -125,7 +122,6 @@ class Post {
         },
       };
     } else {
-      // লাইক
       updateResult = await db.collection("posts").updateOne(
         { _id: typeof postId === "string" ? new ObjectId(postId) : postId },
         {

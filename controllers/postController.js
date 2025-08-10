@@ -1,7 +1,7 @@
 const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const User = require("../models/User");
-const Notification = require("../models/Notification"); // Newly added
+const Notification = require("../models/Notification");
 const { ObjectId } = require("mongodb");
 
 // Create a post

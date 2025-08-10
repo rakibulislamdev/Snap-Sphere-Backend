@@ -1,7 +1,7 @@
 {
-  "name": "photobooth-backend-api",
+  "name": "SnapSphere-backend-api",
   "version": "1.0.0",
-  "description": "Backend API for an Photo Booth",
+  "description": "Backend API for SnapSphere",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",

@@ -2,23 +2,23 @@ const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
-// Cloudinary কনফিগারেশন
+// Cloudinary configuration
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// ফাইল ফিল্টার
+// File filter
 const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith("image/")) {
     cb(null, true);
   } else {
-    cb(new Error("শুধুমাত্র ছবি আপলোড করা যাবে"), false);
+    cb(new Error("Only image files are allowed"), false);
   }
 };
 
-// Cloudinary স্টোরেজ
+// Cloudinary storage
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
@@ -28,7 +28,7 @@ const storage = new CloudinaryStorage({
   },
 });
 
-// আপলোড কনফিগারেশন
+// Upload configuration
 const upload = multer({
   storage,
   fileFilter,

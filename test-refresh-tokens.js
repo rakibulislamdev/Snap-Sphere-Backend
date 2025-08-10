@@ -1,134 +1,119 @@
 const axios = require("axios");
 
-const API_মূল = "http://localhost:3000/api";
+const API_BASE = "http://localhost:3000/api";
 
-// পরীক্ষা তথ্য
-const পরীক্ষা_ব্যবহারকারী = {
-  নাম: "পরীক্ষা ব্যবহারকারী",
-  ইমেইল: `test-${Date.now()}@example.com`,
-  পাসওয়ার্ড: "password123",
+// Test user data
+const TEST_USER = {
+  name: "Test User",
+  email: `test-${Date.now()}@example.com`,
+  password: "password123",
 };
 
-async function টোকেন_প্রবাহ_পরীক্ষা() {
+async function testTokenFlow() {
   try {
-    console.log("=== টোকেন রিফ্রেশ প্রবাহ পরীক্ষা ===\n");
+    console.log("=== Testing Token Refresh Flow ===\n");
 
-    // ১. সাইনআপ পরীক্ষা
-    console.log("১. সাইনআপ পরীক্ষা...");
-    const সাইনআপ_প্রতিক্রিয়া = await axios.post(
-      `${API_মূল}/auth/signup`,
-      পরীক্ষা_ব্যবহারকারী
+    // 1. Signup test
+    console.log("1. Testing signup...");
+    const signupResponse = await axios.post(
+      `${API_BASE}/auth/signup`,
+      TEST_USER
     );
 
-    console.log("✅ সাইনআপ সফল");
-    console.log("প্রতিক্রিয়ার কাঠামো:", Object.keys(সাইনআপ_প্রতিক্রিয়া.data));
-    console.log("অ্যাক্সেস টোকেন আছে:", !!সাইনআপ_প্রতিক্রিয়া.data.accessToken);
-    console.log("রিফ্রেশ টোকেন আছে:", !!সাইনআপ_প্রতিক্রিয়া.data.refreshToken);
-    console.log("ব্যবহারকারী তথ্য আছে:", !!সাইনআপ_প্রতিক্রিয়া.data.user);
+    console.log("✅ Signup successful");
+    console.log("Response keys:", Object.keys(signupResponse.data));
+    console.log("Has access token:", !!signupResponse.data.accessToken);
+    console.log("Has refresh token:", !!signupResponse.data.refreshToken);
+    console.log("Has user data:", !!signupResponse.data.user);
 
-    const { accessToken, refreshToken } = সাইনআপ_প্রতিক্রিয়া.data;
+    const { accessToken, refreshToken } = signupResponse.data;
     console.log("\n");
 
-    // ২. সুরক্ষিত রুটে অ্যাক্সেস পরীক্ষা
-    console.log("২. সুরক্ষিত রুটে অ্যাক্সেস পরীক্ষা...");
-    const প্রোফাইল_প্রতিক্রিয়া = await axios.get(`${API_মূল}/users/me`, {
+    // 2. Access protected route
+    console.log("2. Testing access to protected route...");
+    const profileResponse = await axios.get(`${API_BASE}/users/me`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
     });
-    console.log("✅ সুরক্ষিত রুটে অ্যাক্সেস সফল");
-    console.log(
-      "ব্যবহারকারী প্রোফাইল আনা হয়েছে:",
-      !!প্রোফাইল_প্রতিক্রিয়া.data
-    );
+    console.log("✅ Access to protected route successful");
+    console.log("Fetched user profile:", !!profileResponse.data);
     console.log("\n");
 
-    // ৩. রিফ্রেশ টোকেন পরীক্ষা
-    console.log("৩. রিফ্রেশ টোকেন পরীক্ষা...");
-    const রিফ্রেশ_প্রতিক্রিয়া = await axios.post(
-      `${API_মূল}/auth/refresh-token`,
-      {
-        refreshToken: refreshToken,
-      }
-    );
-    console.log("✅ টোকেন রিফ্রেশ সফল");
-    console.log(
-      "নতুন টোকেন পাওয়া গেছে:",
-      Object.keys(রিফ্রেশ_প্রতিক্রিয়া.data)
-    );
-    console.log(
-      "নতুন অ্যাক্সেস টোকেন আছে:",
-      !!রিফ্রেশ_প্রতিক্রিয়া.data.accessToken
-    );
-    console.log(
-      "নতুন রিফ্রেশ টোকেন আছে:",
-      !!রিফ্রেশ_প্রতিক্রিয়া.data.refreshToken
-    );
+    // 3. Refresh token test
+    console.log("3. Testing refresh token...");
+    const refreshResponse = await axios.post(`${API_BASE}/auth/refresh-token`, {
+      refreshToken: refreshToken,
+    });
+    console.log("✅ Token refresh successful");
+    console.log("New token keys:", Object.keys(refreshResponse.data));
+    console.log("Has new access token:", !!refreshResponse.data.accessToken);
+    console.log("Has new refresh token:", !!refreshResponse.data.refreshToken);
 
-    const নতুন_অ্যাক্সেস_টোকেন = রিফ্রেশ_প্রতিক্রিয়া.data.accessToken;
+    const newAccessToken = refreshResponse.data.accessToken;
     console.log("\n");
 
-    // ৪. নতুন টোকেন দিয়ে সুরক্ষিত রুটে অ্যাক্সেস
-    console.log("৪. নতুন টোকেন দিয়ে সুরক্ষিত রুটে অ্যাক্সেস...");
-    const নতুন_প্রোফাইল_প্রতিক্রিয়া = await axios.get(`${API_মূল}/users/me`, {
+    // 4. Access protected route with new token
+    console.log("4. Testing access to protected route with new token...");
+    const newProfileResponse = await axios.get(`${API_BASE}/users/me`, {
       headers: {
-        Authorization: `Bearer ${নতুন_অ্যাক্সেস_টোকেন}`,
+        Authorization: `Bearer ${newAccessToken}`,
       },
     });
-    console.log("✅ নতুন টোকেন দিয়ে সুরক্ষিত রুটে অ্যাক্সেস সফল");
+    console.log("✅ Access with new token successful");
     console.log("\n");
 
-    // ৫. অবৈধ রিফ্রেশ টোকেন পরীক্ষা
-    console.log("৫. অবৈধ রিফ্রেশ টোকেন পরীক্ষা...");
+    // 5. Invalid refresh token test
+    console.log("5. Testing invalid refresh token...");
     try {
-      await axios.post(`${API_মূল}/auth/refresh-token`, {
-        refreshToken: "অবৈধ_টোকেন",
+      await axios.post(`${API_BASE}/auth/refresh-token`, {
+        refreshToken: "invalid_token",
       });
-      console.log("❌ অবৈধ টোকেন দিয়ে পরীক্ষা ব্যর্থ");
+      console.log("❌ Test failed with invalid token");
     } catch (error) {
-      console.log("✅ অবৈধ রিফ্রেশ টোকেন সঠিকভাবে প্রত্যাখ্যান");
-      console.log("ত্রুটি বার্তা:", error.response?.data?.message);
+      console.log("✅ Invalid refresh token correctly rejected");
+      console.log("Error message:", error.response?.data?.message);
     }
     console.log("\n");
 
-    // ৬. লগআউট পরীক্ষা
-    console.log("৬. লগআউট পরীক্ষা...");
-    const লগআউট_প্রতিক্রিয়া = await axios.post(
-      `${API_মূল}/auth/logout`,
+    // 6. Logout test
+    console.log("6. Testing logout...");
+    const logoutResponse = await axios.post(
+      `${API_BASE}/auth/logout`,
       {
-        refreshToken: রিফ্রেশ_প্রতিক্রিয়া.data.refreshToken,
+        refreshToken: refreshResponse.data.refreshToken,
       },
       {
         headers: {
-          Authorization: `Bearer ${নতুন_অ্যাক্সেস_টোকেন}`,
+          Authorization: `Bearer ${newAccessToken}`,
         },
       }
     );
-    console.log("✅ লগআউট সফল");
-    console.log("লগআউট বার্তা:", লগআউট_প্রতিক্রিয়া.data.message);
+    console.log("✅ Logout successful");
+    console.log("Logout message:", logoutResponse.data.message);
     console.log("\n");
 
-    // ৭. লগআউট পরে রিফ্রেশ টোকেন ব্যবহার
-    console.log("৭. লগআউট পরে রিফ্রেশ টোকেন ব্যবহার...");
+    // 7. Using refresh token after logout
+    console.log("7. Testing refresh token after logout...");
     try {
-      await axios.post(`${API_মূল}/auth/refresh-token`, {
-        refreshToken: রিফ্রেশ_প্রতিক্রিয়া.data.refreshToken,
+      await axios.post(`${API_BASE}/auth/refresh-token`, {
+        refreshToken: refreshResponse.data.refreshToken,
       });
-      console.log("❌ লগআউট পরে টোকেন ব্যবহার করা উচিত নয়");
+      console.log("❌ Should not be able to use token after logout");
     } catch (error) {
-      console.log("✅ রিফ্রেশ টোকেন সঠিকভাবে বাতিল");
-      console.log("ত্রুটি বার্তা:", error.response?.data?.message);
+      console.log("✅ Refresh token correctly revoked");
+      console.log("Error message:", error.response?.data?.message);
     }
 
-    console.log("\n=== সমস্ত পরীক্ষা সফল! ===");
+    console.log("\n=== All tests passed successfully! ===");
   } catch (error) {
-    console.error("❌ পরীক্ষা ব্যর্থ:", error.response?.data || error.message);
+    console.error("❌ Test failed:", error.response?.data || error.message);
   }
 }
 
-// যদি সরাসরি স্ক্রিপ্ট চালানো হয়
+// Run if script is executed directly
 if (require.main === module) {
-  টোকেন_প্রবাহ_পরীক্ষা();
+  testTokenFlow();
 }
 
-module.exports = { টোকেন_প্রবাহ_পরীক্ষা };
+module.exports = { testTokenFlow };
