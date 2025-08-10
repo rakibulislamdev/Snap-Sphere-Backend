@@ -2,14 +2,14 @@
   "version": 2,
   "builds": [
     {
-      "src": "index.js",
+      "src": "./index.js", // এখানে আপনার মূল ফাইলের নাম দিন (app.js/index.js/server.js)
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "/"
+      "dest": "/index.js" // এখানেও আপনার মূল ফাইলের নাম দিন
     }
   ]
 }
